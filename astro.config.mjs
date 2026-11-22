@@ -129,6 +129,7 @@ export default defineConfig({
 				"#left-sidebar-dynamic",
 				"#right-sidebar-dynamic",
 				"#floating-toc-wrapper",
+				"#footer-container",
 			],
 			smoothScrolling: false,
 			cache: true,

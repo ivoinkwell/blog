@@ -172,9 +172,12 @@ const {
         {!magazine && <SpineModel></SpineModel>}
         {live2dWidgetConfig.enable && <Live2DWidget config={live2dWidgetConfig} />}
 
-        {/* 页脚宽度跨「侧栏 + 内容栏」，故在 #content-column 之外；又在 Swup 容器之外，
-            切页不重渲染 */}
-        {magazine ? <MagazineFooter /> : <Footer />}
+        {/* 页脚宽度跨「侧栏 + 内容栏」，故在 #content-column 之外；
+            单独包一层 #footer-container 并纳入 swup containers，切页时页脚随页面类型更新
+            （否则杂志页切到非杂志页会残留杂志页脚，刷新才恢复） */}
+        <div id="footer-container">
+            {magazine ? <MagazineFooter /> : <Footer />}
+        </div>
     </div>
 </div>
 

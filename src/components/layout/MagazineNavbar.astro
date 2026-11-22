@@ -276,6 +276,6 @@ const logoVariants = await Promise.all(
 		activeItem = syncActive();
 		placeAt(activeItem);
 	};
-	document.addEventListener("swup:contentReplaced", onPageChange);
+	document.addEventListener("swup:content:replace", onPageChange);
 	document.addEventListener("astro:page-load", onPageChange);
 </script>
