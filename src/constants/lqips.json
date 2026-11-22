@@ -54,7 +54,6 @@
   "src:content/posts/specks/2025-10-25-reflection/cover.png": "1113121214130b0b0b",
   "src:content/posts/linux-exploration/debian13-installation/cover.jpg": "324f64626e826a7a8e",
   "src:content/posts/linux-exploration/debian12-i3-wm/cover.png": "272b2e181c1e191d20",
-  "src:assets/images/avatar.jpg": "2929295c5c5c4d4d4d",
   "src:assets/images/logo/inkwell-light.png": "050505040404020402",
   "src:assets/images/logo/inkwell-dark.png": "fafafafffffffcfcfc",
   "src:assets/images/MobileWallpaper/5.jpeg": "fdfefefafafa88898e",
@@ -68,5 +67,6 @@
   "src:assets/images/DesktopWallpaper/2.png": "4c4856584f5e31384c",
   "src:assets/images/DesktopWallpaper/1.jpg": "3534353938393f3e3f",
   "src:content/posts/specks/split-tasks-between-hermes-agent-and-deepseek-harness/cover.jpg": "29343b1c2a3118252c",
-  "src:content/posts/specks/returning-to-windows-as-my-development-environment/cover.jpg": "122e4518283f2e2e37"
+  "src:content/posts/specks/returning-to-windows-as-my-development-environment/cover.jpg": "122e4518283f2e2e37",
+  "src:assets/images/avatar.jpg": "5555546363616a6a68"
 }
