@@ -286,7 +286,10 @@ onMount(() => {
 	const load = async () => {
 		try {
 			if (memos?.enable) {
-				entries = await fetchMemos(memos.apiUrl, { parent: memos.parent });
+				entries = await fetchMemos(memos.apiUrl, {
+					parent: memos.parent,
+					token: memos.token,
+				});
 			} else {
 				const response = await fetch(source);
 				if (!response.ok) throw new Error(`HTTP ${response.status}`);

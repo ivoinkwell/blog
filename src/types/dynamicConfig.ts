@@ -21,4 +21,9 @@ export type DynamicMemocsConfig = {
 	apiUrl: string;
 	/** Memos 用户标识，如 "users/xiaye"，用于过滤指定用户的动态 */
 	parent?: string;
+	/**
+	 * 可选的个人访问令牌（PAT），仅当实例不允许匿名读取时需要配置
+	 * 注意：博客为纯前端请求，该 token 会暴露在浏览器中，务必使用只读 token
+	 */
+	token?: string;
 };

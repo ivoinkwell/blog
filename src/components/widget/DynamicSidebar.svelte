@@ -43,7 +43,10 @@ onMount(async () => {
 	try {
 		let data: DynamicEntry[];
 		if (memos?.enable) {
-			data = await fetchMemos(memos.apiUrl, { parent: memos.parent });
+			data = await fetchMemos(memos.apiUrl, {
+				parent: memos.parent,
+				token: memos.token,
+			});
 		} else {
 			data = await fetchWithDedup(apiUrl);
 		}

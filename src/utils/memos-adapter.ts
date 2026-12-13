@@ -143,7 +143,12 @@ const pendingRequests = new Map<string, Promise<DynamicEntry[]>>();
  */
 export async function fetchMemos(
 	memosApiUrl: string,
-	options?: { pageSize?: number; maxPages?: number; parent?: string },
+	options?: {
+		pageSize?: number;
+		maxPages?: number;
+		parent?: string;
+		token?: string;
+	},
 ): Promise<DynamicEntry[]> {
 	const cacheKey = `${memosApiUrl}:${options?.parent || ""}`;
 	const pending = pendingRequests.get(cacheKey);
@@ -155,29 +160,70 @@ export async function fetchMemos(
 	return promise;
 }
 
+/**
+ * Memos REST API 基础路径
+ * 26.10 起 /api/v1 被移除（返回 410），新路径为 /api/memos；
+ * 更老的实例（0.31 及之前）对 /api/memos 返回 404，需要回退到 /api/v1/memos
+ */
+const MODERN_API_PATH = "/api/memos";
+const LEGACY_API_PATH = "/api/v1/memos";
+type MemosApiPath = typeof MODERN_API_PATH | typeof LEGACY_API_PATH;
+/** 按实例地址缓存端点探测结果，命中一次后直接复用，避免每次请求都探测 */
+const resolvedApiPaths = new Map<string, MemosApiPath>();
+
 async function fetchMemosInternal(
 	memosApiUrl: string,
-	options?: { pageSize?: number; maxPages?: number; parent?: string },
+	options?: {
+		pageSize?: number;
+		maxPages?: number;
+		parent?: string;
+		token?: string;
+	},
 ): Promise<DynamicEntry[]> {
-	const pageSize = options?.pageSize || 10000;
+	// 26.x 的 pageSize 上限为 1000，超过会被服务端强制压到 1000
+	const pageSize = options?.pageSize || 1000;
 	const maxPages = options?.maxPages || 10;
 	const parent = options?.parent || "";
+	const token = options?.token || "";
+	const headers: Record<string, string> = { Accept: "application/json" };
+	if (token) {
+		headers.Authorization = `Bearer ${token}`;
+	}
 	const allMemos: Memo[] = [];
 	let pageToken = "";
 
 	for (let page = 0; page < maxPages; page++) {
-		const url = new URL(`${memosApiUrl}/api/v1/memos`);
-		url.searchParams.set("pageSize", String(pageSize));
-		if (parent) {
-			url.searchParams.set("parent", parent);
-		}
-		if (pageToken) {
-			url.searchParams.set("pageToken", pageToken);
-		}
+		const buildUrl = (apiPath: MemosApiPath): URL => {
+			const url = new URL(`${memosApiUrl}${apiPath}`);
+			url.searchParams.set("pageSize", String(pageSize));
+			// 26.11.2 起 ListMemos 默认包含评论，需过滤出顶层动态；旧版不带此过滤
+			if (apiPath === MODERN_API_PATH) {
+				url.searchParams.set("filter", "parent == null");
+			}
+			if (pageToken) {
+				url.searchParams.set("pageToken", pageToken);
+			}
+			return url;
+		};
 
-		const response = await fetch(url.toString(), {
-			headers: { Accept: "application/json" },
-		});
+		const resolved = resolvedApiPaths.get(memosApiUrl) ?? null;
+		let apiPath: MemosApiPath = resolved ?? MODERN_API_PATH;
+		let response = await fetch(buildUrl(apiPath).toString(), { headers });
+
+		// 旧实例对新路径返回 404；26.10+ 已移除旧路径（410），此处一并作为回退信号
+		if (
+			(response.status === 410 || response.status === 404) &&
+			apiPath === MODERN_API_PATH &&
+			!resolved
+		) {
+			response = await fetch(buildUrl(LEGACY_API_PATH).toString(), { headers });
+			if (response.ok) {
+				apiPath = LEGACY_API_PATH;
+			}
+		}
+		if (response.ok) {
+			resolvedApiPaths.set(memosApiUrl, apiPath);
+		}
 
 		if (!response.ok) {
 			const errorText = await response.text().catch(() => "");
@@ -192,7 +238,7 @@ async function fetchMemosInternal(
 		pageToken = data.nextPageToken;
 	}
 
-	// Memos 的 ListMemos API 并不会按 parent 过滤 creator（实测带不带 parent 返回结果一致），
+	// ListMemos 不按 creator 过滤（filter 虽支持 creator 字段，但取值格式在版本间有差异），
 	// 因此这里在客户端按 creator 二次过滤，确保只显示指定用户的动态
 	const userFilteredMemos = parent
 		? allMemos.filter((memo) => memo.creator === parent)

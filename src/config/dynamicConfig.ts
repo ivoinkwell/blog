@@ -27,13 +27,18 @@ export const dynamicConfig: DynamicConfig = {
 	// Memos 记得配置 CORS，否则可能会出现跨域问题
 	memos: {
 		// 是否启用 Memos 数据源
-		enable: false,
+		enable: true,
 
 		// Memos 实例地址
-		apiUrl: "https://memos.example.com",
+		apiUrl: "https://memos.ivoinkwell.xyz",
 
 		// Memos 用户标识，如 "users/你的memos用户名"，用于过滤指定用户的动态
 		// 注意：需与 Memos API 返回的 creator 字段完全一致（区分大小写），例如实际用户名为 admin 时应为 "users/admin"，而非"users/Admin"
-		parent: "users/xiaye",
+		parent: "users/ivoinkwell",
+
+		// 可选：个人访问令牌（PAT），仅当实例不允许匿名读取动态时需要配置
+		// 获取方式：Memos 用户设置 -> Personal Access Tokens
+		// ⚠️ 此配置会被打包进前端代码并在浏览器中可见，务必使用只读 token；能开启实例公开访问就保持留空
+		token: "",
 	},
 };
